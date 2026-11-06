@@ -1,0 +1,67 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "API FastAPI",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": [
+                "apicms.main:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "8000"
+            ],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Static Sites Generator",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": [
+                "src.main:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "8001"
+            ],
+            "python": "${workspaceFolder}\\static-sites-generator\\venv\\Scripts\\python.exe",
+            "cwd": "${workspaceFolder}\\static-sites-generator"
+        },
+        {
+            "type": "debugpy",
+            "request": "launch",
+            "name": "Frontend",
+            "module": "http.server",
+            "args": [
+                "5500",
+                "--bind",
+                "127.0.0.1",
+                "--directory",
+                "${workspaceFolder}\\DEVDBLOG"
+            ],
+            "cwd": "${workspaceFolder}",
+            "serverReadyAction": {
+                "pattern": "Serving HTTP on .* port (\\d+)",
+                "uriFormat": "http://127.0.0.1:%s/login.html",
+                "action": "openExternally"
+            }
+        }
+    ],
+    "compounds": [
+        {
+            "name": "API + Frontend",
+            "configurations": [
+                "API FastAPI",
+                "Static Sites Generator",
+                "Frontend"
+            ],
+            "stopAll": true
+        }
+    ]
+}
