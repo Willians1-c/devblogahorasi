@@ -1,10 +1,52 @@
-from fastapi import APIRouter
-from apicms.models.auth_model import LoginRequest, LoginResponse
-from apicms.service.authservice import AuthService
+import os
+
+from fastapi import APIRouter, Depends, Response
+
+from apicms.dependencies import AUTH_COOKIE_NAME, require_admin
+from apicms.models.auth_model import (
+    AuthUserResponse,
+    LoginRequest,
+    LoginResponse,
+)
+from apicms.service.authservice import AuthService, TOKEN_TTL_SECONDS
 
 router = APIRouter(prefix="/api/v1/auth", tags=["Auth"])
+COOKIE_SECURE = (
+    os.getenv("COOKIE_SECURE", "").lower() == "true"
+    or os.getenv("ENVIRONMENT", "").lower() == "production"
+)
 
 
 @router.post("/login", response_model=LoginResponse)
-def login(credentials: LoginRequest):
-    return AuthService.login_user(credentials)
+def login(credentials: LoginRequest, response: Response):
+    result = AuthService.login_user(credentials)
+    response.set_cookie(
+        key=AUTH_COOKIE_NAME,
+        value=result["token"],
+        max_age=TOKEN_TTL_SECONDS,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite="lax",
+        path="/api/v1",
+    )
+    return {
+        "username": result["username"],
+        "role": result["role"],
+    }
+
+
+@router.get("/me", response_model=AuthUserResponse)
+def current_user(user: dict = Depends(require_admin)):
+    return user
+
+
+@router.post("/logout")
+def logout(response: Response):
+    response.delete_cookie(
+        key=AUTH_COOKIE_NAME,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite="lax",
+        path="/api/v1",
+    )
+    return {"message": "Sesión cerrada."}

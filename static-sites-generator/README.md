@@ -143,12 +143,16 @@ docker-compose up -d --build
 El CMS puede generar una página estática por cada blog usando `POST /api/v1/pages`.
 Desde la raíz del workspace, la configuración de VS Code **API + Frontend** inicia
 también el generador en `http://127.0.0.1:8001`. La API del CMS permite regenerar
-y abrir una página con `POST /api/v1/blogs/{id}/publish`; crear o editar un blog
-también intenta regenerar automáticamente su artefacto.
+y abrir una página con `POST /api/v1/blogs/{id}/publish`. El editor guarda el
+documento completo en `blogs.content_json`; la API añade esa columna y `status`
+al iniciar, conservando como publicados los registros existentes. Los borradores
+y artículos en revisión no aparecen en los endpoints públicos ni generan páginas.
+Los artículos publicados se regeneran al guardar cambios.
 
 El generador produce HTML autocontenido con el estilo de artículo de
 `DEVDBLOG/paginas/blockkotlin.html`. El contenido se escapa como texto antes de
-insertarse en el HTML y solo se aceptan imágenes con URL HTTP o HTTPS.
+insertarse en el HTML. Las imágenes aceptan URLs HTTP/HTTPS y datos base64 de
+formatos PNG, JPEG, GIF o WebP.
 
 Para publicar desde otra configuración, define `STATIC_GENERATOR_URL` en el
 proceso del CMS; su valor predeterminado es `http://127.0.0.1:8001`. El artefacto

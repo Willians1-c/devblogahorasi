@@ -48,6 +48,77 @@ class StaticPageServiceTests(unittest.TestCase):
         self.assertEqual(payload["page_id"], "blog-17")
         self.assertEqual(payload["slug"], "kotlin-coroutines")
         self.assertEqual(payload["metadata_values"]["category"], "Kotlin")
+        self.assertEqual(
+            payload["canvas_blocks"][0]["content_payload"]["text"],
+            "Introducción a corrutinas.",
+        )
+
+    def test_converts_editor_blocks_for_static_generation(self):
+        blog = {
+            **self.blog,
+            "content_json": {
+                "blocks": [
+                    {"id": "p1", "type": "paragraph", "text": "Texto"},
+                    {"id": "h1", "type": "h2", "text": "Sección"},
+                    {
+                        "id": "list",
+                        "type": "list",
+                        "ordered": True,
+                        "text": "1. Primero\n2. Segundo",
+                    },
+                    {
+                        "id": "callout",
+                        "type": "callout",
+                        "variant": "warning",
+                        "title": "Atención",
+                        "text": "Importante",
+                    },
+                    {"id": "divider", "type": "divider"},
+                ]
+            },
+        }
+
+        canvas_blocks = StaticPageService._canvas_blocks(blog)
+
+        self.assertEqual(
+            [block["block_type"] for block in canvas_blocks],
+            [
+                "PARAGRAPH",
+                "HEADING",
+                "LIST_ITEM",
+                "LIST_ITEM",
+                "CALLOUT",
+                "DIVIDER",
+            ],
+        )
+        self.assertEqual(
+            canvas_blocks[2]["content_payload"],
+            {"text": "Primero", "ordered": True},
+        )
+
+    @patch.object(BlogRepository, "get_category_by_name", return_value={"id": 2})
+    @patch.object(BlogRepository, "create_blog", return_value=18)
+    @patch.object(StaticPageService, "publish_blog")
+    def test_draft_is_saved_without_generating_a_public_page(
+        self, publish_blog, create_blog, _get_category
+    ):
+        result = BlogService.create_blog(
+            BlogCreate(
+                title="Borrador nuevo",
+                category="Backend",
+                description="",
+                slug="borrador-nuevo",
+                content_json={"blocks": []},
+                status="draft",
+            ),
+            user_id=9,
+        )
+
+        self.assertEqual(result["status"], "draft")
+        self.assertEqual(create_blog.call_args.args[1], "borrador-nuevo")
+        self.assertEqual(create_blog.call_args.args[6], "draft")
+        self.assertEqual(create_blog.call_args.args[7], 9)
+        publish_blog.assert_not_called()
 
     @patch(
         "apicms.service.staticpageservice.urlopen",
@@ -75,7 +146,7 @@ class StaticPageServiceTests(unittest.TestCase):
                 category="Kotlin",
                 description="Introducción a corrutinas.",
             ),
-            "Bearer admin-token",
+            user_id=4,
         )
 
         self.assertEqual(result["id"], 17)

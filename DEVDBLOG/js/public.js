@@ -75,7 +75,9 @@ function renderBlogs() {
 
     const link = document.createElement("a");
     link.className = "btn btn-primary btn-small";
-    link.href = `blog.html?id=${encodeURIComponent(blog.id)}`;
+    link.href = blog.static_url
+      ? blog.static_url
+      : `blog.html?id=${encodeURIComponent(blog.id)}`;
     link.textContent = "Leer blog";
     link.setAttribute("aria-label", `Leer ${blog.title}`);
 

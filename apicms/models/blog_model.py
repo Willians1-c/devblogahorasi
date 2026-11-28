@@ -1,5 +1,8 @@
-from typing import Optional
+from typing import Any, Dict, Literal, Optional
 from pydantic import BaseModel
+
+
+BlogStatus = Literal["draft", "review", "published"]
 
 
 class BlogBase(BaseModel):
@@ -7,6 +10,9 @@ class BlogBase(BaseModel):
     category: str
     image_url: Optional[str] = None
     description: str
+    slug: Optional[str] = None
+    content_json: Optional[Dict[str, Any]] = None
+    status: BlogStatus = "published"
 
 
 class BlogCreate(BlogBase):
@@ -18,6 +24,9 @@ class BlogUpdate(BaseModel):
     category: Optional[str] = None
     image_url: Optional[str] = None
     description: Optional[str] = None
+    slug: Optional[str] = None
+    content_json: Optional[Dict[str, Any]] = None
+    status: Optional[BlogStatus] = None
 
 
 class BlogResponse(BlogBase):

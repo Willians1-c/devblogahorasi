@@ -1,19 +1,45 @@
 const API_BASE_URL = window.API_BASE_URL || "http://127.0.0.1:8000/api/v1";
+const CMS_URL = window.CMS_URL || "http://127.0.0.1:5173/";
 const loginForm = document.getElementById("loginForm");
 const loginStatus = document.getElementById("loginStatus");
 const submitButton = loginForm.querySelector('button[type="submit"]');
 const requiresLogin = new URLSearchParams(window.location.search).has("reauth");
 
-if (requiresLogin) {
-  localStorage.removeItem("devblog_token");
-} else if (localStorage.getItem("devblog_token")) {
-  window.location.replace("index.html");
+localStorage.removeItem("devblog_token");
+
+async function checkExistingSession() {
+  if (requiresLogin) {
+    try {
+      await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include"
+      });
+    } catch {
+      loginStatus.textContent = "No se pudo comprobar la sesión con la API.";
+    }
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      credentials: "include"
+    });
+    if (response.ok) {
+      window.location.replace(CMS_URL);
+    }
+  } catch {
+    // Keep the login form available when the API is offline.
+  }
 }
+
+const sessionReady = checkExistingSession();
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   loginStatus.textContent = "";
   submitButton.disabled = true;
+
+  await sessionReady;
 
   const credentials = {
     username: document.getElementById("loginUsername").value.trim(),
@@ -24,6 +50,7 @@ loginForm.addEventListener("submit", async (event) => {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       body: JSON.stringify(credentials)
     });
     const result = await response.json().catch(() => null);
@@ -35,12 +62,11 @@ loginForm.addEventListener("submit", async (event) => {
       );
     }
 
-    if (!result || !result.token) {
-      throw new Error("La API respondió sin un token de acceso válido.");
+    if (!result || result.role !== "admin") {
+      throw new Error("La cuenta no tiene acceso al panel de administración.");
     }
 
-    localStorage.setItem("devblog_token", result.token);
-    window.location.assign("index.html");
+    window.location.assign(CMS_URL);
   } catch (error) {
     loginStatus.textContent = error instanceof TypeError
       ? "No se pudo conectar con la API. Inicia el servidor desde VS Code con “API + Frontend”."

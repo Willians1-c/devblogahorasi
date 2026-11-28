@@ -51,6 +51,13 @@
                 "uriFormat": "http://127.0.0.1:%s/public.html",
                 "action": "openExternally"
             }
+        },
+        {
+            "type": "node-terminal",
+            "request": "launch",
+            "name": "CMS Vite",
+            "command": "npm run dev -- --host 127.0.0.1 --port 5173",
+            "cwd": "${workspaceFolder}\\cms-view"
         }
     ],
     "compounds": [
@@ -59,7 +66,8 @@
             "configurations": [
                 "API FastAPI",
                 "Static Sites Generator",
-                "Frontend"
+                "Frontend",
+                "CMS Vite"
             ],
             "stopAll": true
         }

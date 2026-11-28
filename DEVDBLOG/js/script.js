@@ -5,11 +5,6 @@ const DEFAULT_IMAGE =
 let blogs = [];
 let currentCategory = "";
 let editingBlogId = null;
-let token = localStorage.getItem("devblog_token");
-
-if (!token) {
-  window.location.replace("login.html");
-}
 
 const blogsContainer = document.getElementById("blogsContainer");
 const totalBlogsSpan = document.getElementById("totalBlogs");
@@ -34,20 +29,15 @@ async function request(path, options = {}) {
   if (options.body) {
     headers.set("Content-Type", "application/json");
   }
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
-    headers
+    headers,
+    credentials: "include"
   });
   const result = await response.json().catch(() => null);
 
   if (!response.ok) {
-    if (response.status === 401) {
-      token = null;
-      localStorage.removeItem("devblog_token");
+    if (response.status === 401 || response.status === 403) {
       window.location.replace("login.html");
     }
     const detail = result && (result.detail || result.message);
@@ -107,22 +97,20 @@ function renderBlogs(items) {
     category.textContent = blog.category;
     footer.appendChild(category);
 
-    if (token) {
-      const actions = document.createElement("div");
-      actions.className = "blog-actions";
-      actions.append(
-        makeActionButton("Generar y ver", "btn btn-primary btn-small", () =>
-          openStaticBlog(blog.id)
-        ),
-        makeActionButton("Editar", "btn btn-secondary btn-small", () =>
-          openBlogModal(blog)
-        ),
-        makeActionButton("Eliminar", "btn btn-danger btn-small", () =>
-          deleteBlog(blog.id)
-        )
-      );
-      footer.appendChild(actions);
-    }
+    const actions = document.createElement("div");
+    actions.className = "blog-actions";
+    actions.append(
+      makeActionButton("Generar y ver", "btn btn-primary btn-small", () =>
+        openStaticBlog(blog.id)
+      ),
+      makeActionButton("Editar", "btn btn-secondary btn-small", () =>
+        openBlogModal(blog)
+      ),
+      makeActionButton("Eliminar", "btn btn-danger btn-small", () =>
+        deleteBlog(blog.id)
+      )
+    );
+    footer.appendChild(actions);
 
     body.append(title, description, footer);
     card.append(image, body);
@@ -248,9 +236,13 @@ async function deleteBlog(blogId) {
 document.getElementById("btnAddBlog").addEventListener("click", () => {
   openBlogModal();
 });
-document.getElementById("btnLogout").addEventListener("click", () => {
-  localStorage.removeItem("devblog_token");
-  window.location.replace("login.html");
+document.getElementById("btnLogout").addEventListener("click", async () => {
+  try {
+    await request("/auth/logout", { method: "POST" });
+    window.location.replace("login.html");
+  } catch (error) {
+    showRequestError(error);
+  }
 });
 document.getElementById("btnFilter").addEventListener("click", async () => {
   const category = window.prompt(
@@ -269,6 +261,6 @@ blogForm.addEventListener("submit", (event) => {
   saveBlog(event);
 });
 
-if (token) {
-  loadDashboard();
-}
+request("/auth/me")
+  .then(loadDashboard)
+  .catch(showRequestError);

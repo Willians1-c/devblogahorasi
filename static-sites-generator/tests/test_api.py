@@ -31,7 +31,9 @@ class TestStaticPagesGeneratorApi(unittest.TestCase):
             },
             "metadata_values": {
                 "title": "Página de Inicio",
-                "author": "Equipo CMS"
+                "author": "Equipo CMS",
+                "analytics_blog_id": 17,
+                "analytics_api_base_url": "http://127.0.0.1:8000/api/v1"
             },
             "canvas_blocks": [
                 {
@@ -72,11 +74,13 @@ class TestStaticPagesGeneratorApi(unittest.TestCase):
         self.assertEqual(content_res.status_code, 200)
         self.assertIn("text/html", content_res.headers["content-type"])
         html_text = content_res.text
-        self.assertIn('<article class="article-container">', html_text)
+        self.assertIn('<article class="article-container"', html_text)
         self.assertIn("<h1>Página de Inicio</h1>", html_text)
         self.assertIn("<title>Página de Inicio - WDB Developer Blog</title>", html_text)
         self.assertIn("Bienvenido al CMS", html_text)
         self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html_text)
+        self.assertIn("/analytics/views", html_text)
+        self.assertIn("blog_id: 17", html_text)
         self.assertNotIn("<script>alert(1)</script>", html_text)
 
     def test_03_create_page_hugo_and_quarto(self):

@@ -1,12 +1,14 @@
+import os
+
 import mysql.connector
 
-# Credenciales de conexión a tu MySQL Workbench
 DB_CONFIG = {
-    "host": "localhost",
-    "user": "root",  # Tu usuario de MySQL
-    "password": "12345",  # Tu contraseña de MySQL Workbench
-    "database": "devblog_db",
-    "port": 3306,
+    "host": os.getenv("DB_HOST", "localhost"),
+    "user": os.getenv("DB_USER", "root"),
+    "password": os.getenv("DB_PASSWORD", ""),
+    "database": os.getenv("DB_NAME", "devblog_db"),
+    "port": int(os.getenv("DB_PORT", "3306")),
+    "charset": "utf8mb4",
 }
 
 
@@ -16,11 +18,37 @@ def get_db():
 
 
 def init_db():
-    """Prueba de salud al iniciar la API para validar que MySQL esté encendido."""
+    """Prueba MySQL y crea las columnas de CMS y la tabla de visitas."""
+    conn = get_db()
     try:
-        conn = get_db()
-        if conn.is_connected():
-            print("Conexión exitosa a MySQL Workbench")
+        cursor = conn.cursor()
+        try:
+            cursor.execute("SHOW COLUMNS FROM blogs LIKE 'content_json'")
+            if not cursor.fetchone():
+                cursor.execute(
+                    "ALTER TABLE blogs ADD COLUMN content_json JSON NULL"
+                )
+
+            cursor.execute("SHOW COLUMNS FROM blogs LIKE 'status'")
+            if not cursor.fetchone():
+                cursor.execute(
+                    "ALTER TABLE blogs ADD COLUMN status "
+                    "VARCHAR(16) NOT NULL DEFAULT 'published'"
+                )
+
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS page_views (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                    blog_id INT NOT NULL,
+                    viewed_at DATETIME NOT NULL,
+                    INDEX idx_page_views_viewed_at (viewed_at),
+                    INDEX idx_page_views_blog_viewed (blog_id, viewed_at)
+                ) ENGINE=InnoDB
+                """
+            )
+            conn.commit()
+        finally:
+            cursor.close()
+    finally:
         conn.close()
-    except mysql.connector.Error as err:
-        print(f"Error de conexión con MySQL Workbench: {err}")

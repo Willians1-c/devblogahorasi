@@ -476,6 +476,75 @@ body {
   margin-bottom: 16px;
 }
 
+.article-content h2,
+.article-content h3 {
+  margin: 25px 0 12px;
+  color: var(--text-primary);
+}
+
+.article-content ul,
+.article-content ol {
+  margin: 0 0 20px;
+  padding-left: 22px;
+  color: #cbd5e1;
+  line-height: 1.7;
+}
+
+.article-content pre {
+  overflow-x: auto;
+  margin: 15px 0 20px;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #0b1120;
+}
+
+.article-content code {
+  color: #f472b6;
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.article-content blockquote {
+  margin: 20px 0;
+  padding-left: 16px;
+  border-left: 4px solid var(--accent);
+  color: #cbd5e1;
+}
+
+.article-content cite {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-muted);
+}
+
+.article-content hr {
+  margin: 24px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.article-content figure {
+  margin: 20px 0;
+}
+
+.article-content figure img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.callout {
+  margin: 20px 0;
+  padding: 16px;
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  background: #172554;
+  color: #cbd5e1;
+}
+
+.callout p {
+  margin: 8px 0 0;
+}
+
 @media (max-width: 760px) {
   .navbar-container {
     flex-wrap: wrap;

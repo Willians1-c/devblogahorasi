@@ -7,6 +7,10 @@ class LoginRequest(BaseModel):
 
 
 class LoginResponse(BaseModel):
-    token: str
-    token_type: str = "Bearer"
     username: str
+    role: str
+
+
+class AuthUserResponse(BaseModel):
+    username: str
+    role: str
