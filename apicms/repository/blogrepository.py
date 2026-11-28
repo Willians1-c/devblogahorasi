@@ -4,13 +4,20 @@ from apicms.database import get_db
 class BlogRepository:
 
     @staticmethod
+    def _format_created_at(blog):
+        created_at = blog.get("created_at")
+        if hasattr(created_at, "strftime"):
+            blog["created_at"] = created_at.strftime("%Y-%m-%d %H:%M:%S")
+        return blog
+
+    @staticmethod
     def get_all(category: str = None):
         conn = get_db()
         cursor = conn.cursor(dictionary=True)
         try:
             query = """
                 SELECT b.id, b.title, b.slug, c.name as category, b.image_url, b.description, 
-                       DATE_FORMAT(b.created_at, '%Y-%m-%d %H:%i:%s') as created_at
+                       b.created_at
                 FROM blogs b
                 JOIN categories c ON b.category_id = c.id
             """
@@ -20,7 +27,10 @@ class BlogRepository:
             else:
                 query += " ORDER BY b.id DESC"
                 cursor.execute(query)
-            return cursor.fetchall()
+            return [
+                BlogRepository._format_created_at(blog)
+                for blog in cursor.fetchall()
+            ]
         finally:
             cursor.close()
             conn.close()
@@ -32,13 +42,14 @@ class BlogRepository:
         try:
             query = """
                 SELECT b.id, b.title, b.slug, c.name as category, b.image_url, b.description, 
-                       DATE_FORMAT(b.created_at, '%Y-%m-%d %H:%i:%s') as created_at
+                       b.created_at
                 FROM blogs b
                 JOIN categories c ON b.category_id = c.id
                 WHERE b.id = %s
             """
             cursor.execute(query, (blog_id,))
-            return cursor.fetchone()
+            blog = cursor.fetchone()
+            return BlogRepository._format_created_at(blog) if blog else None
         finally:
             cursor.close()
             conn.close()

@@ -48,7 +48,7 @@
             "cwd": "${workspaceFolder}",
             "serverReadyAction": {
                 "pattern": "Serving HTTP on .* port (\\d+)",
-                "uriFormat": "http://127.0.0.1:%s/login.html",
+                "uriFormat": "http://127.0.0.1:%s/public.html",
                 "action": "openExternally"
             }
         }
