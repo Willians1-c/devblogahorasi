@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API REST con Javalin - WDB Developer Blog</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .article-container {
+      max-width: 800px;
+      margin: 40px auto;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 35px;
+    }
+    .article-header { margin-bottom: 25px; }
+    .article-meta { display: flex; gap: 15px; align-items: center; color: var(--text-muted); font-size: 0.85rem; margin-top: 10px; }
+    .article-banner { width: 100%; height: 320px; object-fit: cover; border-radius: 8px; margin-bottom: 25px; }
+    .article-content h2 { margin: 25px 0 12px; color: var(--text-main); font-size: 1.4rem; }
+    .article-content p { color: #cbd5e1; line-height: 1.7; margin-bottom: 16px; font-size: 0.98rem; }
+    pre { background-color: #0b1120; border: 1px solid var(--border-color); border-radius: 6px; padding: 15px; overflow-x: auto; margin: 15px 0 20px; }
+    code { font-family: 'Consolas', 'Courier New', monospace; color: #60a5fa; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Navegación -->
+  <header class="navbar">
+    <div class="container navbar-container">
+      <div class="logo"><span class="logo-badge">WDB</span> Developer Blog</div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="../index.html">← Volver al Dashboard</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-container">
+      <header class="article-header">
+        <span class="badge">Backend / Java</span>
+        <h1 class="main-title" style="margin-top: 10px;">My Primero Api En Javalin</h1>
+        <div class="article-meta">
+          <span>Por <strong>Willians Emmanuel</strong></span> • 
+          <span>Publicado el 5 de Octubre, 2026</span> • 
+          <span>5 min de lectura</span>
+        </div>
+      </header>
+
+      <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1000&q=80" alt="Javalin API" class="article-banner">
+
+      <div class="article-content">
+        <p>Javalin es uno de los frameworks más ligeros y sencillos para desarrollar aplicaciones web y APIs RESTful dentro del ecosistema Java y Kotlin. A diferencia de frameworks pesados como Spring Boot, Javalin no utiliza anotaciones complejas ni reflexión excesiva, lo que lo hace sumamente rápido e intuitivo.</p>
+
+        <h2>1. Configuración del proyecto Maven</h2>
+        <p>Para comenzar a construir tu API REST, agrega la siguiente dependencia en tu archivo <code>pom.xml</code>:</p>
+
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;io.javalin&lt;/groupId&gt;
+    &lt;artifactId&gt;javalin&lt;/artifactId&gt;
+    &lt;version&gt;6.1.3&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+
+        <h2>2. Creando tu primer Endpoint HTTP</h2>
+        <p>A continuación se muestra un ejemplo básico donde iniciamos un servidor en el puerto 7000 y declaramos rutas CRUD simples:</p>
+
+<pre><code>import io.javalin.Javalin;
+
+public class App {
+    public static void main(String[] args) {
+        var app = Javalin.create(config -> {
+            config.router.apiBuilder(() -> {
+                // Endpoint Hola Mundo
+            });
+        }).start(7000);
+
+        app.get("/api/saludo", ctx -> ctx.result("¡Hola mundo desde Javalin!"));
+        app.get("/api/usuarios/{id}", ctx -> {
+            String id = ctx.pathParam("id");
+            ctx.json(new Usuario(id, "Willians Emmanuel"));
+        });
+    }
+}</code></pre>
+
+        <h2>3. Ventajas principales de Javalin</h2>
+        <p>Entre los beneficios más sobresalientes de usar Javalin para microservicios se encuentran:</p>
+        <ul style="margin-left: 20px; color: #cbd5e1; margin-bottom: 20px;">
+          <li>Servidor Jetty integrado sin configuraciones complejas.</li>
+          <li>Soporte nativo para Serialización JSON instantánea.</li>
+          <li>Tiempo de arranque prácticamente instantáneo (&lt; 1 segundo).</li>
+        </ul>
+
+        <div style="margin-top: 30px;">
+          <a href="../index.html" class="btn btn-secondary">← Volver al inicio</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+</body>
+</html>

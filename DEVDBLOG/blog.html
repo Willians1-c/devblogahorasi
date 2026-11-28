@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog - WDB Developer Blog</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-container">
+      <a class="logo public-logo" href="public.html">
+        <span class="logo-badge">WDB</span> Developer Blog
+      </a>
+      <a class="btn btn-secondary btn-small" href="public.html#blogs">← Ver todos los blogs</a>
+    </div>
+  </header>
+  <main class="container">
+    <p class="api-status" id="articleStatus" role="status" aria-live="polite">Cargando artículo...</p>
+    <article class="article-container" id="article" hidden></article>
+  </main>
+  <script src="js/blog.js"></script>
+</body>
+</html>

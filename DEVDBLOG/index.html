@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administración - Willians Emmanuel</title>
+  <!-- Archivo CSS separado -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Barra de Navegación -->
+  <header class="navbar">
+    <div class="container navbar-container">
+      <div class="logo"> 
+        <span class="logo-badge">WDB</span> Developer Blog
+      </div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="public.html">Sitio público</a></li>
+          <li><a href="#dashboard" class="active">Dashboard</a></li>
+          <li><a href="#">Mis Blogs</a></li>
+          <li><a href="#">Configuración</a></li>
+        </ul>
+      </nav>
+      <div class="user-profile">
+        <img src="img/yo.jpeg" alt="Willians Emmanuel" class="avatar">
+        <div class="user-info">
+          <span class="user-name">Willians Emmanuel</span>
+          <span class="user-role">Administrador</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Sección de Saludo y Estadísticas -->
+    <section class="hero-section">
+      <p class="subtitle">PANEL DE ADMINISTRACIÓN</p>
+      <h1 class="main-title">Bienvenido de vuelta, Willians</h1>
+      <p class="stats-text"><span id="totalBlogs">Cargando blogs...</span> • <span id="pendingComments">Cargando comentarios...</span></p>
+      
+      <div class="action-bar">
+        <button class="btn btn-secondary" id="btnFilter">⚙ Filtrar por categoría</button>
+        <button class="btn btn-primary" id="btnAddBlog">Agregar blog</button>
+        <button class="btn btn-secondary" id="btnLogout">Cerrar sesión</button>
+      </div>
+      <p class="api-status" id="apiStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Listado de Blogs (Generado dinámicamente con JS) -->
+    <section class="grid-3" id="blogsContainer">
+      <!-- Los blogs se cargarán aquí automáticamente desde script.js -->
+    </section>
+
+    <!-- Sección de Proyectos Destacados -->
+    <section class="section-divider">
+      <p class="subtitle">CURSOS Y FORMACIÓN</p>
+      <h2 class="section-title">Cursos que he tomado</h2>
+      <p class="stats-text">Un resumen rápido de mis proyectos destacados, cursos relevantes y perfiles profesionales</p>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-body">
+            <div>
+              <span class="badge">Cisco</span>
+              <h3 class="card-title">Soporte de sistemas operativos</h3>
+            </div>
+            <p class="card-desc">conocimiento fundamental en la virtualización y los conceptos de computación en la nube, preparándolos para roles de nivel de entrada en soporte de TI. </p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-body">
+            <div>
+              <span class="badge">Cisco</span>
+              <h3 class="card-title">Conceptos básicos de redes</h3>
+            </div>
+            <p class="card-desc">conocimiento de los tipos de redes, cómo funcionan, cómo los dispositivos envían y reciben datos, los tipos de cableado de red, cómo las direcciones IP encuentran información en Internet, cómo operan el transporte y las aplicaciones, y ha practicado la construcción de una red inalámbrica doméstica. </p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-body">
+            <div>
+              <span class="badge">AWS</span>
+              <h3 class="card-title">AWS Academy Graduate - Cloud Foundations - Training Badge</h3>
+            </div>
+            <p class="card-desc">Ayuda en la migración de datos y servicios de la infraestructura física de TI a entornos virtuales. Realice pruebas y actividades de solución de problemas para garantizar una transición sin problemas y una satisfacción continua del cliente a partir de entonces.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-body">
+            <div>
+              <span class="badge">Google</span>
+              <h3 class="card-title">Introduction to programming in Kotlin</h3>
+            </div>
+            <p class="card-desc">Adquisición de conocimientos fundamentales sobre la sintaxis y funcionalidades del lenguaje Kotlin, con énfasis en el desarrollo de aplicaciones para la plataforma Android.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Sección de Cursos y Formación -->
+    <section class="section-divider">
+      <p class="subtitle">PROYECTOS</p>
+      <h2 class="section-title">Proyectos destacados</h2>
+      <p class="stats-text">Un resumen rápido de mis proyectos destacados</p>
+
+      <div class="projects-grid">
+        <article class="card">
+          <div class="card-body">
+            <div>
+              <span class="badge">APLICACION ADMINISTRATIVA DE CURSOS</span>
+              <p>Aplicación web para la gestión de cursos, estudiantes y profesores, con funcionalidades de registro, seguimiento y análisis de desempeño académico.</p>
+              <span class="badge">Java, html, MySQL, Css, Aws</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-body">
+            <div>
+              <span class="badge">DESARROLLO DE UN ELEVADOR CON FUNCIONALIDADES</span>
+              <p>Desarrollo de un elevador en miniatura que te permitia el monitoreo de fugas de gas, fuego, peso, deteccion de objetos en las puertas</p>
+              <span class="badge">Arduino, C++</span>
+            </div>
+
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-body">
+            <div>
+              <span class="badge">DESARROLLO DE UNA APLICACIÓN PARA EL CÁLCULO DE ECUACIONES DE SEGUNDO GRADO</span>
+              <p> usando la formula general, se hizo una apicacion movil que te permitia dar los valores de a,b,c te de la solucion de x1, x2, y te muestre el procedimieto de resolución</p>
+            </div>
+            <span class="badge">Kotlin</span>
+          </div>
+        </article>
+
+        
+      </div>
+    </section>
+    <section class="section-divider">
+      <p class="subtitle">EVENTOS</p>
+      <h2 class="section-title">eventos alos que he asistido</h2>
+      <p class="stats-text">En esta sección comparto algunos de los eventos a los que he tenido el honor de asistir.</p>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-body">
+            <div>
+              <span class="badge">ANIEI</span>
+              <h3 class="card-title">Concurso de Programación Competitiva</h3>
+            </div>
+            <p class="card-desc">Participación en el concurso de programación competitiva organizado por ANIEI del año 2024 representando a la UNACH</p>
+            <img class="github-logo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSA3iPX5ojaghU3r9sOgw-B-F7a8T8WeXeuRm1HpF4cMQ&s=10" alt="Logo de GitHub">
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Sección de Redes Sociales -->
+    <section class="section-divider">
+      <h2 class="section-title">Redes sociales y perfiles</h2>
+      <p class="stats-text">Encuentra mis perfiles profesionales y proyectos en línea.</p>
+
+      <div class="grid-4">
+        <a class="card social-card github-card" href="https://github.com/Willians1-c" target="_blank" rel="noopener noreferrer">
+          <img class="github-logo" src="https://upload.wikimedia.org/wikipedia/commons/c/c2/GitHub_Invertocat_Logo.svg?utm_source=es.wikipedia.org&amp;utm_campaign=index&amp;utm_content=original" alt="Logo de GitHub">
+          <div>
+            <h4 style="font-size: 0.95rem; font-weight: 700;">GitHub</h4>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">Repositorios y proyectos abiertos</p>
+            <p style="font-size: 0.8rem; margin-top: 8px;">Explora mis contribuciones, experimentos y código compartido.</p>
+          </div>
+        </a>
+
+        <a class="card social-card linkedin-card" href="https://www.linkedin.com/in/willians-emmanuel-roque-393aa2436/?isSelfProfile=true" target="_blank" rel="noopener noreferrer">
+          <img class="linkedin-logo" src="img/aam-removebg-preview.png" alt="Logo de LinkedIn">
+          <div>
+            <h4 style="font-size: 0.95rem; font-weight: 700;">LinkedIn</h4>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">Perfil profesional y networking</p>
+            <p style="font-size: 0.8rem; margin-top: 8px;">Conecta conmigo para colaboraciones, oportunidades y actualizaciones.</p>
+          </div>
+        </a>
+
+        <a class="card social-card instagram-card" href="https://www.instagram.com/santoyowillians/" target="_blank" rel="noopener noreferrer">
+          <img class="instagram-logo" src="img/aaaaad-removebg-preview.png" alt="Logo de Instagram">
+          <div>
+            <h4 style="font-size: 0.95rem; font-weight: 700;">Instagram</h4>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">Actualizaciones y novedades</p>
+            <p style="font-size: 0.8rem; margin-top: 8px;">Sígueme para contenido técnico, aprendizaje y recomendaciones.</p>
+          </div>
+        </a>
+
+        <a class="card social-card facebook-card" href="https://www.facebook.com/share/1CmnNCbGBF/" target="_blank" rel="noopener noreferrer">
+          <img class="contact-logo" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUvvWX2Fnj0jcFHOlzfFFP0V2c7EaV7ko0G6vlAAkWEg&amp;s=10" alt="Icono de contacto">
+          <div>
+            <h4 style="font-size: 0.95rem; font-weight: 700;">Facebook</h4>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">mensajes</p>
+            <p style="font-size: 0.8rem; margin-top: 8px;">Escríbeme para colaboraciones, charlas o consultoría técnica.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal para Agregar Nuevo Blog -->
+  <div class="modal-overlay" id="blogModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Agregar Nuevo Blog</h3>
+        <button class="close-btn" id="closeModal">&times;</button>
+      </div>
+      <form id="blogForm">
+        <div class="form-group">
+          <label for="blogTitle">Título del Blog</label>
+          <input type="text" id="blogTitle" class="form-control" placeholder="Ej: My Primero Api En Javalin" required>
+        </div>
+        <div class="form-group">
+          <label for="blogCategory">Categoría</label>
+          <input type="text" id="blogCategory" class="form-control" placeholder="Ej: Java, Python, Kotlin" required>
+        </div>
+        <div class="form-group">
+          <label for="blogImg">URL de la Imagen</label>
+          <input type="url" id="blogImg" class="form-control" placeholder="https://ejemplo.com/imagen.jpg">
+        </div>
+        <div class="form-group">
+          <label for="blogDesc">Descripción</label>
+          <textarea id="blogDesc" class="form-control" rows="4" placeholder="Escribe el resumen del blog..." required></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+          <button type="button" class="btn btn-secondary" id="cancelBlog">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Blog</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Archivo JavaScript separado -->
+  <script src="js/script.js"></script>
+</body>
+</html>

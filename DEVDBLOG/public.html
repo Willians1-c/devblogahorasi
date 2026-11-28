@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Blogs, proyectos y formación de Willians Emmanuel.">
+  <title>WDB Developer Blog - Willians Emmanuel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-container">
+      <a class="logo public-logo" href="#inicio">
+        <span class="logo-badge">WDB</span> Developer Blog
+      </a>
+      <nav aria-label="Navegación principal">
+        <ul class="nav-links">
+          <li><a href="#blogs">Blogs</a></li>
+          <li><a href="#formacion">Formación</a></li>
+          <li><a href="#proyectos">Proyectos</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-secondary btn-small" href="login.html?reauth=1">Administración</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="public-hero" id="inicio">
+      <img class="public-avatar" src="img/yo.jpeg" alt="Willians Emmanuel">
+      <div>
+        <p class="subtitle">WDB DEVELOPER BLOG</p>
+        <h1 class="main-title">Hola, soy Willians Emmanuel</h1>
+        <p class="stats-text">
+          Bienvenido a mi espacio. Aquí comparto mis blogs, proyectos, formación y
+          experiencias en el mundo del desarrollo y la tecnología.
+        </p>
+        <a class="btn btn-primary" href="#blogs">Explorar blogs</a>
+      </div>
+    </section>
+
+    <section class="section-divider" id="blogs">
+      <p class="subtitle">ARTÍCULOS</p>
+      <h2 class="section-title">Blogs publicados</h2>
+      <p class="stats-text">Explora los artículos y elige el que quieras leer.</p>
+      <div class="public-blog-filters">
+        <label class="sr-only" for="blogSearch">Buscar blogs</label>
+        <input class="form-control" id="blogSearch" type="search" placeholder="Buscar por título o descripción">
+        <label class="sr-only" for="categoryFilter">Filtrar por categoría</label>
+        <select class="form-control" id="categoryFilter">
+          <option value="">Todas las categorías</option>
+        </select>
+      </div>
+      <p class="api-status" id="blogStatus" role="status" aria-live="polite">Cargando blogs...</p>
+      <div class="grid-3" id="publicBlogs"></div>
+    </section>
+
+    <section class="section-divider" id="formacion">
+      <p class="subtitle">CURSOS Y FORMACIÓN</p>
+      <h2 class="section-title">Cursos que he tomado</h2>
+      <p class="stats-text">Un resumen de mis estudios y formación profesional.</p>
+      <div class="grid-3">
+        <article class="card"><div class="card-body">
+          <span class="badge">Cisco</span>
+          <h3 class="card-title">Soporte de sistemas operativos</h3>
+          <p class="card-desc">Conocimientos de virtualización, computación en la nube y soporte de TI.</p>
+        </div></article>
+        <article class="card"><div class="card-body">
+          <span class="badge">Cisco</span>
+          <h3 class="card-title">Conceptos básicos de redes</h3>
+          <p class="card-desc">Fundamentos de redes, direcciones IP, protocolos, cableado y redes inalámbricas.</p>
+        </div></article>
+        <article class="card"><div class="card-body">
+          <span class="badge">AWS</span>
+          <h3 class="card-title">AWS Academy Cloud Foundations</h3>
+          <p class="card-desc">Fundamentos de computación en la nube y migración de servicios a entornos virtuales.</p>
+        </div></article>
+        <article class="card"><div class="card-body">
+          <span class="badge">Google</span>
+          <h3 class="card-title">Introduction to programming in Kotlin</h3>
+          <p class="card-desc">Fundamentos del lenguaje Kotlin y desarrollo de aplicaciones para Android.</p>
+        </div></article>
+      </div>
+    </section>
+
+    <section class="section-divider" id="proyectos">
+      <p class="subtitle">PROYECTOS</p>
+      <h2 class="section-title">Proyectos destacados</h2>
+      <p class="stats-text">Algunos proyectos en los que he trabajado.</p>
+      <div class="projects-grid">
+        <article class="card"><div class="card-body">
+          <span class="badge">APLICACIÓN ADMINISTRATIVA DE CURSOS</span>
+          <p>Aplicación web para la gestión de cursos, estudiantes y profesores, con seguimiento y análisis del desempeño académico.</p>
+          <span class="badge">Java, HTML, MySQL, CSS, AWS</span>
+        </div></article>
+        <article class="card"><div class="card-body">
+          <span class="badge">ELEVADOR CON FUNCIONALIDADES</span>
+          <p>Elevador en miniatura con monitoreo de fugas de gas, fuego, peso y detección de objetos en las puertas.</p>
+          <span class="badge">Arduino, C++</span>
+        </div></article>
+        <article class="card"><div class="card-body">
+          <span class="badge">CÁLCULO DE ECUACIONES DE SEGUNDO GRADO</span>
+          <p>Aplicación móvil que resuelve ecuaciones cuadráticas y muestra el procedimiento de solución.</p>
+          <span class="badge">Kotlin</span>
+        </div></article>
+      </div>
+    </section>
+
+    <section class="section-divider" id="eventos">
+      <p class="subtitle">EVENTOS</p>
+      <h2 class="section-title">Eventos a los que he asistido</h2>
+      <p class="stats-text">Experiencias y actividades de la comunidad tecnológica.</p>
+      <div class="grid-3">
+        <article class="card"><div class="card-body">
+          <span class="badge">ANIEI</span>
+          <h3 class="card-title">Concurso de Programación Competitiva</h3>
+          <p class="card-desc">Participación en el concurso organizado por ANIEI en 2024 representando a la UNACH.</p>
+        </div></article>
+      </div>
+    </section>
+
+    <section class="section-divider" id="contacto">
+      <h2 class="section-title">Redes sociales y perfiles</h2>
+      <p class="stats-text">Encuentra mis perfiles profesionales y proyectos en línea.</p>
+      <div class="grid-4">
+        <a class="card social-card github-card" href="https://github.com/Willians1-c" target="_blank" rel="noopener noreferrer">
+          <h3>GitHub</h3><p>Repositorios y proyectos abiertos.</p>
+        </a>
+        <a class="card social-card linkedin-card" href="https://www.linkedin.com/in/willians-emmanuel-roque-393aa2436/?isSelfProfile=true" target="_blank" rel="noopener noreferrer">
+          <img class="linkedin-logo" src="img/aam-removebg-preview.png" alt="">
+          <h3>LinkedIn</h3><p>Perfil profesional y networking.</p>
+        </a>
+        <a class="card social-card instagram-card" href="https://www.instagram.com/santoyowillians/" target="_blank" rel="noopener noreferrer">
+          <img class="instagram-logo" src="img/aaaaad-removebg-preview.png" alt="">
+          <h3>Instagram</h3><p>Actualizaciones y novedades.</p>
+        </a>
+        <a class="card social-card facebook-card" href="https://www.facebook.com/share/1CmnNCbGBF/" target="_blank" rel="noopener noreferrer">
+          <h3>Facebook</h3><p>Mensajes y contacto.</p>
+        </a>
+      </div>
+    </section>
+  </main>
+  <script src="js/public.js"></script>
+</body>
+</html>
