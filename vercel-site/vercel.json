@@ -3,8 +3,10 @@
   "installCommand": "echo skip",
   "buildCommand": "cd ../cms-view && npm ci && VITE_LOGIN_URL=/login.html npm run build -- --base=/cms/ && cd ../vercel-site && rm -rf public_out && mkdir -p public_out/cms && cp -r ../DEVDBLOG/. public_out/ && cp -r ../cms-view/dist/. public_out/cms/",
   "outputDirectory": "public_out",
+  "redirects": [
+    { "source": "/", "destination": "/public.html", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/", "destination": "/public.html" },
     {
       "source": "/api/:path*",
       "destination": "https://api-production-03f0aef6.up.railway.app/api/:path*"
