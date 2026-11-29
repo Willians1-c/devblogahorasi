@@ -15,6 +15,11 @@ COOKIE_SECURE = (
     os.getenv("COOKIE_SECURE", "").lower() == "true"
     or os.getenv("ENVIRONMENT", "").lower() == "production"
 )
+COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "").strip().lower()
+if COOKIE_SAMESITE not in {"lax", "strict", "none"}:
+    COOKIE_SAMESITE = "none" if COOKIE_SECURE else "lax"
+if COOKIE_SAMESITE == "none":
+    COOKIE_SECURE = True
 
 
 @router.post("/login", response_model=LoginResponse)
@@ -26,7 +31,7 @@ def login(credentials: LoginRequest, response: Response):
         max_age=TOKEN_TTL_SECONDS,
         httponly=True,
         secure=COOKIE_SECURE,
-        samesite="lax",
+        samesite=COOKIE_SAMESITE,
         path="/api/v1",
     )
     return {
@@ -46,7 +51,7 @@ def logout(response: Response):
         key=AUTH_COOKIE_NAME,
         httponly=True,
         secure=COOKIE_SECURE,
-        samesite="lax",
+        samesite=COOKIE_SAMESITE,
         path="/api/v1",
     )
     return {"message": "Sesión cerrada."}

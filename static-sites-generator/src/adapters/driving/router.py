@@ -1,6 +1,7 @@
+import re
 import uuid
 from typing import Optional
-from fastapi import APIRouter, HTTPException, BackgroundTasks, Response, Depends, status
+from fastapi import APIRouter, HTTPException, BackgroundTasks, Response, Depends, Path, status
 from fastapi.responses import HTMLResponse
 
 from src.core.entities import Page, PageStatus, BuildStatus
@@ -17,6 +18,9 @@ from src.slices.generate_sources.ports import GenerateSourcesPort
 from src.slices.compile_artifact.ports import CompileArtifactPort
 from src.slices.manage_artifacts.ports import ManageArtifactsPort
 
+PAGE_ID_PATTERN = r"^[A-Za-z0-9_-]{1,64}$"
+_PAGE_ID_RE = re.compile(PAGE_ID_PATTERN)
+
 router = APIRouter(prefix="/api/v1")
 
 # Dependencies injection container references (initialized in main.py)
@@ -25,6 +29,7 @@ _artifact_repo: Optional[SqliteArtifactRepository] = None
 _generate_service: Optional[GenerateSourcesPort] = None
 _compile_service: Optional[CompileArtifactPort] = None
 _manage_service: Optional[ManageArtifactsPort] = None
+
 
 def set_dependencies(
     page_repo: SqlitePageRepository,
@@ -40,12 +45,10 @@ def set_dependencies(
     _compile_service = compile_service
     _manage_service = manage_service
 
+
 def _run_pipeline(page_id: str, snapshot: dict, build_id: str):
-    # Slice 1: Generate sources
     bundle = _generate_service.execute(snapshot)
-    # Slice 2: Compile artifact
     artifact, build_job = _compile_service.execute(bundle, build_id)
-    # Update page record
     page = _page_repo.get_page(page_id)
     if page:
         page.build_id = build_id
@@ -53,9 +56,12 @@ def _run_pipeline(page_id: str, snapshot: dict, build_id: str):
         page.status = PageStatus.COMPLETED
         _page_repo.save_page(page)
 
+
 @router.post("/pages", response_model=PageResponse)
 def create_page(payload: PageCreationPayload, background_tasks: BackgroundTasks, response: Response):
-    # If slug already exists, reuse its page_id for recompilation / re-dispatch
+    if payload.page_id and not _PAGE_ID_RE.fullmatch(payload.page_id):
+        raise HTTPException(status_code=422, detail="Invalid page_id format.")
+
     existing_page = _page_repo.get_by_slug(payload.slug)
     if existing_page:
         page_id = existing_page.page_id
@@ -66,7 +72,6 @@ def create_page(payload: PageCreationPayload, background_tasks: BackgroundTasks,
     snapshot_dict = payload.model_dump()
     snapshot_dict["page_id"] = page_id
 
-    # 1. Store/update page in repository
     page = Page(
         page_id=page_id,
         document_id=payload.document_id,
@@ -80,7 +85,6 @@ def create_page(payload: PageCreationPayload, background_tasks: BackgroundTasks,
     _page_repo.save_page(page)
 
     if payload.async_mode:
-        # Asynchronous processing (SLA > 10s rule -> 202 Accepted)
         background_tasks.add_task(_run_pipeline, page_id, snapshot_dict, build_id)
         response.status_code = status.HTTP_202_ACCEPTED
         return PageResponse(
@@ -94,14 +98,10 @@ def create_page(payload: PageCreationPayload, background_tasks: BackgroundTasks,
             created_at=page.created_at
         )
 
-    # Synchronous processing (SLA < 10s rule -> 201 Created)
     try:
-        # 2. Slice 1: Generate sources
         bundle = _generate_service.execute(snapshot_dict)
-        # 3. Slice 2: Compile artifact + calculate SHA-256
         artifact, build_job = _compile_service.execute(bundle, build_id)
 
-        # 4. Update page to COMPLETED
         page.status = PageStatus.COMPLETED
         _page_repo.save_page(page)
 
@@ -127,12 +127,13 @@ def create_page(payload: PageCreationPayload, background_tasks: BackgroundTasks,
         _page_repo.save_page(page)
         raise HTTPException(status_code=500, detail=f"Pipeline error: {str(e)}")
 
+
 @router.get("/pages/{page_id}", response_model=PageResponse)
-def get_page(page_id: str):
+def get_page(page_id: str = Path(..., pattern=PAGE_ID_PATTERN)):
     page = _page_repo.get_page(page_id)
     if not page:
         raise HTTPException(status_code=404, detail=f"Page '{page_id}' not found.")
-    
+
     artifact = _artifact_repo.get_by_page_id(page_id)
     checksum = artifact.checksum_sha256 if artifact else None
 
@@ -148,8 +149,9 @@ def get_page(page_id: str):
         created_at=page.created_at
     )
 
+
 @router.get("/pages/{page_id}/content", response_class=HTMLResponse)
-def get_page_content(page_id: str):
+def get_page_content(page_id: str = Path(..., pattern=PAGE_ID_PATTERN)):
     try:
         content_bytes, mime_type = _manage_service.get_content(page_id)
         return Response(content=content_bytes, media_type=mime_type)
@@ -160,8 +162,12 @@ def get_page_content(page_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to serve artifact: {str(e)}")
 
+
 @router.get("/pages/{page_id}/verify", response_model=IntegrityResponse)
-def verify_page_integrity(page_id: str, auto_repair: bool = True):
+def verify_page_integrity(
+    page_id: str = Path(..., pattern=PAGE_ID_PATTERN),
+    auto_repair: bool = True
+):
     try:
         result = _manage_service.verify_integrity(page_id, auto_repair=auto_repair)
         return IntegrityResponse(**result)
@@ -172,8 +178,9 @@ def verify_page_integrity(page_id: str, auto_repair: bool = True):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Integrity check failed: {str(e)}")
 
+
 @router.post("/pages/{page_id}/rebuild", response_model=PageResponse)
-def rebuild_page(page_id: str):
+def rebuild_page(page_id: str = Path(..., pattern=PAGE_ID_PATTERN)):
     try:
         artifact = _manage_service.rebuild(page_id)
         page = _page_repo.get_page(page_id)
@@ -192,6 +199,7 @@ def rebuild_page(page_id: str):
         raise HTTPException(status_code=404, detail=f"Page '{page_id}' not found.")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Rebuild failed: {str(e)}")
+
 
 @router.get("/builds/{build_id}", response_model=BuildResponse)
 def get_build(build_id: str):

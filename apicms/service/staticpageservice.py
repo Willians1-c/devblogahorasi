@@ -11,6 +11,22 @@ class StaticPageGenerationError(Exception):
 
 class StaticPageService:
     @staticmethod
+    def _generator_base_url() -> str:
+        return os.getenv(
+            "STATIC_GENERATOR_URL", "http://127.0.0.1:8001"
+        ).rstrip("/")
+
+    @staticmethod
+    def _generator_headers(include_json: bool = False) -> dict:
+        headers = {}
+        if include_json:
+            headers["Content-Type"] = "application/json"
+        api_key = os.getenv("STATIC_GENERATOR_API_KEY", "").strip()
+        if api_key:
+            headers["X-API-Key"] = api_key
+        return headers
+
+    @staticmethod
     def _canvas_blocks(blog: dict) -> list:
         document = blog.get("content_json") or {}
         blocks = document.get("blocks") if isinstance(document, dict) else None
@@ -134,9 +150,7 @@ class StaticPageService:
             and document.get("coverEnabled")
         ):
             cover_image = document.get("coverImage") or ""
-        generator_url = os.getenv(
-            "STATIC_GENERATOR_URL", "http://127.0.0.1:8001"
-        ).rstrip("/")
+        generator_url = StaticPageService._generator_base_url()
         payload = {
             "page_id": page_id,
             "document_id": page_id,
@@ -168,7 +182,7 @@ class StaticPageService:
         request = Request(
             f"{generator_url}/api/v1/pages",
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers=StaticPageService._generator_headers(include_json=True),
             method="POST",
         )
 
@@ -198,4 +212,26 @@ class StaticPageService:
             raise StaticPageGenerationError(
                 "El generador no terminó la página estática."
             )
-        return f"{generator_url}{result['output_url']}"
+        public_base = os.getenv("STATIC_PUBLIC_BASE_URL", "").strip().rstrip("/")
+        base_url = public_base or generator_url
+        return f"{base_url}{result['output_url']}"
+
+    @staticmethod
+    def fetch_page_content(page_id: str) -> str:
+        generator_url = StaticPageService._generator_base_url()
+        request = Request(
+            f"{generator_url}/api/v1/pages/{page_id}/content",
+            headers=StaticPageService._generator_headers(include_json=False),
+            method="GET",
+        )
+        try:
+            with urlopen(request, timeout=15) as response:
+                return response.read().decode("utf-8")
+        except HTTPError as error:
+            raise StaticPageGenerationError(
+                f"Página no disponible ({error.code})"
+            ) from error
+        except (URLError, TimeoutError, OSError) as error:
+            raise StaticPageGenerationError(
+                f"No se pudo obtener la página estática: {error}"
+            ) from error

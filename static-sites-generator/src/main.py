@@ -1,6 +1,7 @@
+import os
+import secrets
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import Depends, FastAPI, Header, HTTPException, status
 
 from src.config import SQLITE_DB_PATH
 from src.shared.database import init_db
@@ -12,28 +13,49 @@ from src.slices.compile_artifact.service import CompileArtifactService
 from src.slices.manage_artifacts.service import ManageArtifactsService
 from src.adapters.driving.router import router, set_dependencies
 
+
+def _get_expected_api_key() -> str:
+    return os.getenv("GENERATOR_API_KEY", "").strip()
+
+
+def verify_api_key(x_api_key: str = Header(default="", alias="X-API-Key")) -> None:
+    expected = _get_expected_api_key()
+    if not expected:
+        if os.getenv("ENVIRONMENT", "").lower() == "production":
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="GENERATOR_API_KEY no configurada",
+            )
+        return
+
+    if not x_api_key or not secrets.compare_digest(x_api_key, expected):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="API key inválida o faltante",
+        )
+
+
 # Ensure database schema is initialized on load
 init_db(SQLITE_DB_PATH)
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Ensure database schema on server startup
+    if os.getenv("ENVIRONMENT", "").lower() == "production":
+        api_key = _get_expected_api_key()
+        if len(api_key) < 16:
+            raise RuntimeError(
+                "GENERATOR_API_KEY es obligatoria en producción (mínimo 16 caracteres)."
+            )
     init_db(SQLITE_DB_PATH)
     yield
+
 
 app = FastAPI(
     title="static_pages_generator",
     description="Hexagonal & Vertical Slice Static Page Generator Pipeline",
     version="2.0.0",
-    lifespan=lifespan
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    lifespan=lifespan,
 )
 
 # Composition Root - Wire Dependencies
@@ -45,14 +67,14 @@ generate_service = GenerateSourcesService(storage_port=storage)
 compile_service = CompileArtifactService(
     storage_port=storage,
     artifact_repo=artifact_repo,
-    build_repo=page_repo
+    build_repo=page_repo,
 )
 manage_service = ManageArtifactsService(
     artifact_repo=artifact_repo,
     page_repo=page_repo,
     storage=storage,
     generate_service=generate_service,
-    compile_service=compile_service
+    compile_service=compile_service,
 )
 
 set_dependencies(
@@ -60,14 +82,16 @@ set_dependencies(
     artifact_repo=artifact_repo,
     generate_service=generate_service,
     compile_service=compile_service,
-    manage_service=manage_service
+    manage_service=manage_service,
 )
 
-app.include_router(router)
+app.include_router(router, dependencies=[Depends(verify_api_key)])
+
 
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "static_pages_generator"}
+
 
 if __name__ == "__main__":
     import uvicorn
