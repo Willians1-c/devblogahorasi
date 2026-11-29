@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "echo skip",
-  "buildCommand": "cd cms-view && npm ci && VITE_LOGIN_URL=/login.html npm run build -- --base=/cms/ && cd .. && rm -rf public_out && mkdir -p public_out/cms && cp -r DEVDBLOG/. public_out/ && cp -r cms-view/dist/. public_out/cms/",
+  "buildCommand": "cd ../cms-view && npm ci && VITE_LOGIN_URL=/login.html npm run build -- --base=/cms/ && cd ../vercel-site && rm -rf public_out && mkdir -p public_out/cms && cp -r ../DEVDBLOG/. public_out/ && cp -r ../cms-view/dist/. public_out/cms/",
   "outputDirectory": "public_out",
   "rewrites": [
     { "source": "/", "destination": "/public.html" },

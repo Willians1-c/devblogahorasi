@@ -17,4 +17,4 @@ sources/
 *.sqlite3
 .env
 .env.*
-public_out/
+vercel-site/public_out/
